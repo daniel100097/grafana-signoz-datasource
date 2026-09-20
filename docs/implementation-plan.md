@@ -23,3 +23,12 @@ Build a standalone Grafana datasource with a Go backend that calls the SigNoz HT
 - https://grafana.com/developers/plugin-tools/tutorials/build-a-data-source-backend-plugin
 - https://signoz.io/docs/metrics-management/query-range-api/
 - https://github.com/SigNoz/signoz
+
+## Owner and build-tool correction — 2026-09-20
+
+1. Rename the Grafana plugin ID to `daniel100097-signoz-datasource`, the Go module to `github.com/daniel100097/grafana-signoz-datasource`, and author/repository metadata to the user's GitHub identity. Update provisioning, tests, Docker paths, docs, and generated packages consistently.
+2. Replace npm with a pinned pnpm version and frozen pnpm lockfile across local development, Docker, browser tests, and CI.
+3. Replace webpack with Vite if its output can meet Grafana's AMD plugin-loader contract. Use a supported Vite/Rollup build path and verify the actual bundle in Grafana rather than substituting a standalone web app.
+4. Add strict Oxlint checks with warnings treated as failures, replace Prettier with Oxfmt, and enforce the checks consistently through local commands, Docker, and CI.
+5. Rebuild and test with Docker Compose on Grafana 12.3 and 13.2, refresh the configured local live datasource, and recreate the release package with the corrected ID. Preserve the ignored production connection credentials and keep existing query behavior.
+6. Commit the rename, build migration, and verified handoff as focused milestones.

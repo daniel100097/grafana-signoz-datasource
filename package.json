@@ -38,5 +38,17 @@
     "webpack-cli": "6.0.1",
     "yaml": "2.9.1"
   },
-  "type": "module"
+  "type": "module",
+  "author": {
+    "name": "daniel100097",
+    "url": "https://github.com/daniel100097"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/daniel100097/grafana-signoz-datasource.git"
+  },
+  "homepage": "https://github.com/daniel100097/grafana-signoz-datasource#readme",
+  "bugs": {
+    "url": "https://github.com/daniel100097/grafana-signoz-datasource/issues"
+  }
 }

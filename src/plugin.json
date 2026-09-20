@@ -12,10 +12,20 @@
   "annotations": true,
   "info": {
     "description": "Query SigNoz metrics, logs, and traces directly through its authenticated HTTP API.",
-    "author": { "name": "daniel100097" },
+    "author": {
+      "name": "daniel100097",
+      "url": "https://github.com/daniel100097"
+    },
     "keywords": ["signoz", "metrics", "logs", "traces", "opentelemetry"],
-    "logos": { "small": "img/logo.svg", "large": "img/logo.svg" },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
     "links": [
+      {
+        "name": "Source code",
+        "url": "https://github.com/daniel100097/grafana-signoz-datasource"
+      },
       {
         "name": "SigNoz API documentation",
         "url": "https://signoz.io/docs/metrics-management/query-range-api/"
@@ -32,5 +42,8 @@
       "path": "dashboards/overview.json"
     }
   ],
-  "dependencies": { "grafanaDependency": ">=12.3.0", "plugins": [] }
+  "dependencies": {
+    "grafanaDependency": ">=12.3.0",
+    "plugins": []
+  }
 }
