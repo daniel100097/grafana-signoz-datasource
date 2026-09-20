@@ -14,11 +14,11 @@ backend:
 	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -trimpath -ldflags='-s -w' -o dist/gpx_signoz_$(GOOS)_$(GOARCH) ./pkg
 
 test:
-	go test -race ./...
+	go test -race ./pkg/...
 	npm test
 
 check: test
-	go vet ./...
+	go vet ./pkg/...
 	npm run typecheck
 	npm run format:check
 
