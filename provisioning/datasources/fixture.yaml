@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: SigNoz Demo
+    uid: signoz-demo
+    type: daniel100097-signoz-datasource
+    access: proxy
+    isDefault: true
+    editable: true
+    jsonData:
+      url: http://signoz-fixture:8080
+      timeout: 30
+      minStep: 15
+      defaultLimit: 1000
+    secureJsonData:
+      apiKey: fixture-key-for-local-tests

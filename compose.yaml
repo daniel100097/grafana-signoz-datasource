@@ -1,0 +1,94 @@
+name: grafana-signoz
+
+x-grafana: &grafana
+  image: grafana-signoz-datasource:dev
+  build:
+    context: .
+    args:
+      GRAFANA_VERSION: ${GRAFANA_VERSION:-12.3.3}
+  restart: unless-stopped
+  healthcheck:
+    test: [CMD-SHELL, 'wget -q -O /dev/null http://localhost:3000/api/health']
+    interval: 5s
+    timeout: 3s
+    retries: 30
+
+x-grafana-env: &grafana-env
+  GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: daniel100097-signoz-datasource
+  GF_SECURITY_ADMIN_USER: admin
+  GF_SECURITY_ADMIN_PASSWORD: admin
+  GF_AUTH_ANONYMOUS_ENABLED: 'false'
+  GF_USERS_ALLOW_SIGN_UP: 'false'
+  GF_ANALYTICS_REPORTING_ENABLED: 'false'
+  GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+  GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+  GF_LOG_LEVEL: warn
+
+services:
+  signoz-fixture:
+    image: python:3.13.2-alpine
+    command: [python, /app/server.py]
+    environment:
+      FIXTURE_API_KEY: fixture-key-for-local-tests
+    volumes:
+      - ./tests/fixture/server.py:/app/server.py:ro
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/v1/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  grafana:
+    <<: *grafana
+    ports:
+      - '127.0.0.1:${GRAFANA_PORT:-3300}:3000'
+    environment:
+      <<: *grafana-env
+    volumes:
+      - ./provisioning/datasources/fixture.yaml:/etc/grafana/provisioning/datasources/signoz.yaml:ro
+      - ./provisioning/dashboards/provider.yaml:/etc/grafana/provisioning/dashboards/signoz.yaml:ro
+      - ./provisioning/dashboards/signoz-overview.json:/var/lib/grafana/dashboards/signoz-overview.json:ro
+    depends_on:
+      signoz-fixture:
+        condition: service_healthy
+
+  grafana-live:
+    <<: *grafana
+    profiles: [live]
+    ports:
+      - '127.0.0.1:${GRAFANA_LIVE_PORT:-3301}:3000'
+    environment:
+      <<: *grafana-env
+      SIGNOZ_URL: ${SIGNOZ_URL:-}
+      SIGNOZ_API_KEY: ${SIGNOZ_API_KEY:-}
+    volumes:
+      - ./provisioning/datasources/live.yaml:/etc/grafana/provisioning/datasources/signoz.yaml:ro
+
+  integration:
+    image: python:3.13.2-alpine
+    profiles: [test]
+    command: [python, /tests/smoke.py]
+    environment:
+      GRAFANA_URL: http://grafana:3000
+    volumes:
+      - ./tests/integration:/tests:ro
+    depends_on:
+      grafana:
+        condition: service_healthy
+
+  browser:
+    image: mcr.microsoft.com/playwright:v1.58.2-noble
+    profiles: [test]
+    working_dir: /plugin
+    command: [sh, -c, 'npm ci --no-audit --no-fund && npm run test:e2e']
+    environment:
+      GRAFANA_URL: http://grafana:3000
+    volumes:
+      - .:/plugin
+      - browser-node-modules:/plugin/node_modules
+    depends_on:
+      grafana:
+        condition: service_healthy
+
+volumes:
+  browser-node-modules:

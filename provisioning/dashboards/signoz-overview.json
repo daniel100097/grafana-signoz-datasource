@@ -1,0 +1,190 @@
+{
+  "uid": "signoz-overview",
+  "title": "SigNoz overview",
+  "description": "Metrics, logs, and traces through the SigNoz API. Docker demo uses synthetic fixture data. Choose a datasource to query your instance.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "signoz"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "",
+  "templating": {
+    "list": [
+      {
+        "name": "signoz",
+        "label": "SigNoz",
+        "type": "datasource",
+        "query": "daniel100097-signoz-datasource",
+        "current": {
+          "text": "SigNoz Demo",
+          "value": "signoz-demo"
+        },
+        "refresh": 1,
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Log volume by service",
+      "type": "timeseries",
+      "datasource": {
+        "type": "daniel100097-signoz-datasource",
+        "uid": "${signoz}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "daniel100097-signoz-datasource",
+            "uid": "${signoz}"
+          },
+          "mode": "builder",
+          "signal": "logs",
+          "format": "time_series",
+          "builder": {
+            "aggregation": "count()",
+            "groupBy": [
+              "service.name"
+            ],
+            "limit": 10
+          },
+          "legend": "{{service.name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 2,
+      "title": "API connectivity (constant 1)",
+      "type": "stat",
+      "datasource": {
+        "type": "daniel100097-signoz-datasource",
+        "uid": "${signoz}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "daniel100097-signoz-datasource",
+            "uid": "${signoz}"
+          },
+          "mode": "promql",
+          "signal": "metrics",
+          "format": "time_series",
+          "expression": "vector(1)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "title": "Recent logs",
+      "type": "logs",
+      "datasource": {
+        "type": "daniel100097-signoz-datasource",
+        "uid": "${signoz}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "daniel100097-signoz-datasource",
+            "uid": "${signoz}"
+          },
+          "mode": "builder",
+          "signal": "logs",
+          "format": "logs",
+          "builder": {
+            "limit": 100,
+            "order": "desc"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "Recent spans \u2014 select a trace ID to explore",
+      "type": "table",
+      "datasource": {
+        "type": "daniel100097-signoz-datasource",
+        "uid": "${signoz}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "daniel100097-signoz-datasource",
+            "uid": "${signoz}"
+          },
+          "mode": "builder",
+          "signal": "traces",
+          "format": "table",
+          "builder": {
+            "limit": 50,
+            "selectFields": [
+              "timestamp",
+              "trace_id",
+              "span_id",
+              "name",
+              "duration_nano",
+              "service.name"
+            ],
+            "order": "desc"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ]
+}
