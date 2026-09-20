@@ -1,6 +1,6 @@
 # Implementation and verification — 2026-09-20
 
-The SigNoz datasource is implemented, committed, built, and tested. The repository includes a Go backend, React configuration/query/variable editors, Docker Compose environments, a synthetic SigNoz API fixture, provisioning, a sample dashboard, CI, packaging, and operator documentation.
+The SigNoz datasource is implemented, committed, built, and tested. Its plugin ID is `daniel100097-signoz-datasource`, its Go module and repository metadata point to `github.com/daniel100097/grafana-signoz-datasource`, and its author is `daniel100097`. The repository includes a Go backend, React configuration/query/variable editors, Docker Compose environments, a synthetic SigNoz API fixture, provisioning, a sample dashboard, CI, packaging, and operator documentation.
 
 ## Verified behavior
 
@@ -9,8 +9,8 @@ The SigNoz datasource is implemented, committed, built, and tested. The reposito
 | Go tests with race detector                    | Passed: 14 test functions, including table-driven validation, conversion, auth, cancellation, and redirect tests |
 | Go vet                                         | Passed                                                                                                           |
 | TypeScript type checking and production bundle | Passed                                                                                                           |
-| Frontend unit tests                            | 9 passed                                                                                                         |
-| Formatting                                     | Passed                                                                                                           |
+| Frontend unit tests                            | 10 passed                                                                                                        |
+| Oxfmt formatting                               | Passed                                                                                                           |
 | Docker integration — Grafana 12.3.11           | Passed                                                                                                           |
 | Docker integration — Grafana 13.2.2            | Passed                                                                                                           |
 | Chromium browser tests — Grafana 12.3.11       | 5 passed                                                                                                         |
@@ -18,6 +18,17 @@ The SigNoz datasource is implemented, committed, built, and tested. The reposito
 | Live SigNoz v0.141.1                           | Passed through containerized Grafana                                                                             |
 | Linux amd64 and arm64 builds                   | Passed                                                                                                           |
 | Grafana SDK Mage target discovery              | Passed                                                                                                           |
+
+The owner/build-tool migration was reverified with pnpm **10.34.5**, Vite **7.3.6**, Oxlint **1.83.0**, and Oxfmt **0.68.0**:
+
+- Frozen pnpm installs passed locally and in Docker, including a fresh browser-test dependency volume.
+- Type-aware Oxlint passed with **385 rules, zero errors, and zero warnings**. Warnings and unused suppression directives fail the check. The documented SDK compatibility exceptions are in `.oxlintrc.json`.
+- Oxfmt, strict TypeScript checks, ten frontend tests, Go race tests, and Go vet passed. Docker and both CI workflows enforce the new tools.
+- Vite emitted an AMD module with the named `plugin` export and external Grafana/React dependencies. The generated manifest contained the corrected ID, version, and date, and the release assets were present.
+- The development watcher rebuilt after a plugin-manifest change. Checksums confirmed that both the watcher and production rebuild preserved the Linux amd64 and arm64 backend binaries.
+- All container integration checks and all five Chromium tests passed again on **Grafana 12.3.11 and 13.2.2** using the renamed Vite bundle.
+- The local live datasource was recreated with the new plugin ID and passed bounded, read-only queries against the configured production server. The temporary Grafana 13 test stack was removed afterward.
+- The rebuilt ZIP passed layout, checksum, executable-permission, identity, and credential-exclusion checks. Obsolete packages with the previous ID were removed. Production connection settings remain in the ignored `.env`.
 
 Browser tests cover encrypted configuration and Save & Test, the provisioned dashboard and attribute variable, trace waterfalls, metric discovery, and Explore queries with SQL/raw-JSON validation.
 
