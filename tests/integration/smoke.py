@@ -77,6 +77,9 @@ def run():
     variable = grafana.query([{"mode": "sql", "format": "table", "expression": "SELECT service AS __text, service AS __value"}])
     assert field(variable["0"]["frames"][0], "__value") == ["checkout", "inventory"]
     print("PASS: attribute metadata and SQL variable queries")
+    metrics = grafana.request("GET", "/api/datasources/uid/signoz-demo/resources/metrics?searchText=cpu")
+    assert metrics["data"]["metrics"][0]["metricName"] == "system.cpu.utilization"
+    print("PASS: metric discovery")
 
     errors = grafana.query([{"mode": "promql", "expression": "invalid_query"}, {"mode": "promql", "expression": "vector(1)"}], expected=400)
     assert errors["0"].get("error") and not errors["1"].get("error")

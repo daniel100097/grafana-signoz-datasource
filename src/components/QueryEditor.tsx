@@ -1,6 +1,6 @@
 import React from 'react';
 import type { QueryEditorProps, SelectableValue } from '@grafana/data';
-import { Alert, Button, Field, Input, Select, Stack, TextArea } from '@grafana/ui';
+import { Alert, AsyncSelect, Button, Field, Input, Select, Stack, TextArea } from '@grafana/ui';
 import type { DataSource } from '../datasource';
 import { BuilderQuery, QueryMode, RAW_EXAMPLE, ResultFormat, SigNozOptions, SigNozQuery, Signal } from '../types';
 
@@ -14,7 +14,7 @@ const modes: Array<SelectableValue<QueryMode>> = [
 ];
 const list = (text: string) => text.split(',');
 
-export function QueryEditor({ query, onChange, onRunQuery, datasource }: Props) {
+export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: Props) {
   const mode = query.mode ?? 'promql';
   const signal = query.signal ?? 'metrics';
   const format =
@@ -167,11 +167,15 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource }: Props) 
           {signal === 'metrics' ? (
             <>
               <Field label="Metric name">
-                <Input
+                <AsyncSelect<string>
                   aria-label="Metric name"
-                  placeholder="system.cpu.utilization"
+                  placeholder="Search or enter a metric name"
                   value={builder.metric ?? ''}
-                  onChange={(e) => updateBuilder({ metric: e.currentTarget.value })}
+                  defaultOptions
+                  allowCustomValue
+                  loadOptions={(text) => datasource.metricNames(text, range?.from.valueOf(), range?.to.valueOf())}
+                  onChange={(value) => updateBuilder({ metric: value.value })}
+                  onCreateOption={(value) => updateBuilder({ metric: value })}
                 />
               </Field>
               <Stack direction="row" wrap="wrap" gap={2}>
@@ -305,7 +309,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource }: Props) 
         </Alert>
       )}
       <Stack direction="row" gap={1}>
-        <Button size="sm" icon="play" onClick={onRunQuery} disabled={Boolean(jsonError)}>
+        <Button aria-label="Run SigNoz query" size="sm" icon="play" onClick={onRunQuery} disabled={Boolean(jsonError)}>
           Run query
         </Button>
         {(mode === 'promql' || mode === 'sql' || mode === 'raw') && (

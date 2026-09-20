@@ -404,7 +404,7 @@ func spansFrame(name string, rows []rawRow) (*data.Frame, error) {
 				if e, ok := item.(map[string]any); ok {
 					ts, err := parseTime(firstValue(e, "timestamp", "time_unix_nano", "timeUnixNano"))
 					if err == nil {
-						fields, _ := e["attributes"].(map[string]any)
+						fields, _ := firstValue(e, "attributeMap", "attributes").(map[string]any)
 						if fields == nil {
 							fields = map[string]any{}
 						}

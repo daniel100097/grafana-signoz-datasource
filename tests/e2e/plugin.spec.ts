@@ -52,6 +52,32 @@ test('Explore renders a trace waterfall from its ID', async ({ page }) => {
   await expect(page.getByText('GET /stock', { exact: false }).first()).toBeVisible();
 });
 
+test('metric builder discovers and queries a metric', async ({ page }) => {
+  const panes = JSON.stringify({
+    left: {
+      datasource: 'signoz-demo',
+      queries: [
+        {
+          refId: 'A',
+          datasource: { type: 'daniel100097-signoz-datasource', uid: 'signoz-demo' },
+          mode: 'builder',
+          signal: 'metrics',
+          format: 'time_series',
+        },
+      ],
+      range: { from: 'now-5m', to: 'now' },
+    },
+  });
+  await page.goto(`/explore?schemaVersion=1&panes=${encodeURIComponent(panes)}&orgId=1`);
+  await page.getByLabel('Metric name', { exact: true }).click();
+  await page.getByText('system.cpu.utilization', { exact: true }).click();
+  const response = page.waitForResponse((r) => r.url().includes('/api/ds/query') && r.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Run SigNoz query', exact: true }).click();
+  const result = await response;
+  expect(result.status()).toBe(200);
+  expect(result.request().postDataJSON().queries[0].builder.metric).toBe('system.cpu.utilization');
+});
+
 test('Explore query editor runs PromQL and supports SQL and raw JSON', async ({ page }) => {
   const panes = JSON.stringify({
     left: {
@@ -77,13 +103,11 @@ test('Explore query editor runs PromQL and supports SQL and raw JSON', async ({ 
   await page.getByText('ClickHouse SQL', { exact: true }).click();
   await page.getByLabel('SQL query', { exact: true }).fill('SELECT 1 AS value');
   const response = page.waitForResponse((r) => r.url().includes('/api/ds/query') && r.request().method() === 'POST');
-  await page.getByTestId('query-editor-row').getByRole('button', { name: 'Run query', exact: true }).click();
+  await page.getByRole('button', { name: 'Run SigNoz query', exact: true }).click();
   expect((await response).status()).toBe(200);
   await page.getByLabel('Query type', { exact: true }).click();
   await page.getByText('Raw SigNoz JSON', { exact: true }).click();
   await page.getByLabel('SigNoz v5 request').fill('{bad json');
   await expect(page.getByText(/Enter valid JSON/)).toBeVisible();
-  await expect(
-    page.getByTestId('query-editor-row').getByRole('button', { name: 'Run query', exact: true })
-  ).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Run SigNoz query', exact: true })).toBeDisabled();
 });

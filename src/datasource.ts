@@ -52,6 +52,18 @@ export class DataSource extends DataSourceWithBackend<SigNozQuery, SigNozOptions
     return query.mode === 'raw' ? (query.rawQuery ?? '') : (query.expression ?? '');
   }
 
+  async metricNames(searchText: string, start?: number, end?: number) {
+    const response = await this.getResource<{ data: { metrics: Array<{ metricName: string; description?: string }> } }>(
+      'metrics',
+      { searchText, start, end }
+    );
+    return (response.data.metrics ?? []).map((metric) => ({
+      label: metric.metricName,
+      value: metric.metricName,
+      description: metric.description,
+    }));
+  }
+
   async metricFindQuery(
     query: VariableQuery | string,
     options?: LegacyMetricFindQueryOptions

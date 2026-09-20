@@ -28,6 +28,7 @@ The implementation follows the Grafana backend datasource tutorial and SigNoz v5
 | Queries and authenticated health | `POST /api/v5/query_range` |
 | Trace waterfall | `POST /api/v4/traces/{traceID}/waterfall` |
 | Attribute discovery | `GET /api/v1/fields/keys` |
+| Metric discovery | `GET /api/v2/metrics` |
 | Variable attribute values | `GET /api/v1/fields/values` |
 
 Live compatibility was checked against v0.141.1 using bounded queries. No writes were sent to SigNoz, and no production telemetry was stored as fixtures or screenshots. The fixture tests deterministic content and errors independently; it is not a replacement for live checks.

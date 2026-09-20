@@ -159,7 +159,7 @@ func (d *Datasource) CallResource(ctx context.Context, req *backend.CallResource
 		return send(405, map[string]string{"message": "only GET is supported"})
 	}
 	path := strings.Trim(req.Path, "/")
-	if path != "fields/keys" && path != "fields/values" {
+	if path != "fields/keys" && path != "fields/values" && path != "metrics" {
 		return send(404, map[string]string{"message": "unknown resource"})
 	}
 	u, err := url.Parse(req.URL)
@@ -173,7 +173,17 @@ func (d *Datasource) CallResource(ctx context.Context, req *backend.CallResource
 		}
 	}
 	params.Set("limit", "1000")
-	buf, err := d.client.request(ctx, http.MethodGet, "/api/v1/"+path+"?"+params.Encode(), nil)
+	endpoint := "/api/v1/" + path
+	if path == "metrics" {
+		endpoint = "/api/v2/metrics"
+		params = url.Values{"limit": {"100"}}
+		for _, key := range []string{"start", "end", "searchText", "source"} {
+			if v := u.Query().Get(key); v != "" {
+				params.Set(key, v)
+			}
+		}
+	}
+	buf, err := d.client.request(ctx, http.MethodGet, endpoint+"?"+params.Encode(), nil)
 	if err != nil {
 		var apiErr *apiError
 		code := 502

@@ -3,6 +3,7 @@
 PLUGIN_ID := daniel100097-signoz-datasource
 GOOS ?= linux
 GOARCH ?= amd64
+BIN_EXT := $(if $(filter windows,$(GOOS)),.exe,)
 
 build:
 	npm ci
@@ -11,7 +12,7 @@ build:
 
 backend:
 	mkdir -p dist
-	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -trimpath -ldflags='-s -w' -o dist/gpx_signoz_$(GOOS)_$(GOARCH) ./pkg
+	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -trimpath -ldflags='-s -w' -o dist/gpx_signoz_$(GOOS)_$(GOARCH)$(BIN_EXT) ./pkg
 
 test:
 	go test -race ./pkg/...

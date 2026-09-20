@@ -52,7 +52,7 @@ ORDER BY timestamp DESC
 LIMIT 100
 ```
 
-For `DateTime`/`DateTime64` columns, use `$__timeFilter(timestamp)` instead of numeric comparisons. For SQL time series, return the `ts` time column and numeric value column(s) expected by SigNoz. The plugin converts the v5 time-series response, not arbitrary SQL rows, into Grafana time series.
+For `DateTime`/`DateTime64` columns, use `$__timeFilter(timestamp)` instead of numeric comparisons. For SQL time series, return a DateTime time column and numeric value column(s) expected by SigNoz. A verified constant example is `SELECT fromUnixTimestamp64Milli($__from) AS ts, toFloat64(1) AS value`. Cast small integer constants explicitly: SigNoz v0.141.1's time-series converter can omit UInt8/UInt16 values. The plugin converts the v5 time-series response, not arbitrary SQL rows, into Grafana time series.
 
 ## Time macros
 

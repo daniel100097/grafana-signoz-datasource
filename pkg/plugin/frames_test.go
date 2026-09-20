@@ -98,6 +98,18 @@ func TestTraceFrames(t *testing.T) {
 	if f.Meta.PreferredVisualization != data.VisTypeTrace {
 		t.Fatal(f.Meta)
 	}
+	rows[0].Data["events"] = []any{map[string]any{"name": "exception", "timeUnixNano": json.Number("1700000000001000000"), "attributeMap": map[string]any{"exception.type": "Error"}}}
+	f, err = spansFrame("trace", rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var events []map[string]any
+	if err := json.Unmarshal(f.Fields[9].At(0).(json.RawMessage), &events); err != nil || len(events) != 1 {
+		t.Fatal("missing span event", err)
+	}
+	if len(events[0]["fields"].([]any)) != 2 {
+		t.Fatal("span event attributes were dropped")
+	}
 }
 
 func TestEmptyAndInvalidResponses(t *testing.T) {

@@ -38,6 +38,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/version":
             return self.respond(200, {"version": "fixture-v0.141.1"})
+        if path == "/api/v2/metrics":
+            return self.respond(200, {"status": "success", "data": {"metrics": [{"metricName": "system.cpu.utilization", "description": "Synthetic CPU usage", "type": "Gauge", "temporality": "Unspecified"}]}})
         if path == "/api/v1/fields/values":
             return self.respond(200, {"status": "success", "data": {"values": {"stringValues": ["checkout", "inventory"], "numberValues": [], "boolValues": []}, "complete": True}})
         if path == "/api/v1/fields/keys":
