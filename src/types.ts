@@ -1,4 +1,5 @@
-import type { DataQuery, DataSourceJsonData } from '@grafana/data';
+import type { DataSourceJsonData } from '@grafana/data';
+import type { DataQuery } from '@grafana/schema';
 
 export type QueryMode = 'promql' | 'builder' | 'sql' | 'raw' | 'trace';
 export type Signal = 'metrics' | 'logs' | 'traces';

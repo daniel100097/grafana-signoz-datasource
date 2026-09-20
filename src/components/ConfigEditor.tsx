@@ -48,7 +48,7 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
           <SecretInput
             aria-label="API key"
             value={options.secureJsonData?.apiKey ?? ''}
-            isConfigured={Boolean(options.secureJsonFields?.apiKey)}
+            isConfigured={options.secureJsonFields.apiKey}
             onChange={(e) => secret({ apiKey: e.currentTarget.value })}
             onReset={() => resetSecret('apiKey')}
           />
@@ -88,7 +88,7 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
             onChange={(e) => update({ tlsAuthWithCACert: e.currentTarget.checked })}
           />
         </Field>
-        {options.jsonData.tlsAuthWithCACert && (
+        {options.jsonData.tlsAuthWithCACert === true && (
           <Field
             label="CA certificate"
             description={

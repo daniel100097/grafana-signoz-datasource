@@ -80,15 +80,18 @@ services:
     image: mcr.microsoft.com/playwright:v1.58.2-noble
     profiles: [test]
     working_dir: /plugin
-    command: [sh, -c, 'npm ci --no-audit --no-fund && npm run test:e2e']
+    command: [sh, -c, 'corepack enable && pnpm install --frozen-lockfile --store-dir /pnpm/store && pnpm test:e2e']
     environment:
       GRAFANA_URL: http://grafana:3000
+      CI: 'true'
     volumes:
       - .:/plugin
-      - browser-node-modules:/plugin/node_modules
+      - browser-pnpm-modules:/plugin/node_modules
+      - browser-pnpm-store:/pnpm/store
     depends_on:
       grafana:
         condition: service_healthy
 
 volumes:
-  browser-node-modules:
+  browser-pnpm-modules:
+  browser-pnpm-store:

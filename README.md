@@ -53,10 +53,10 @@ datasources:
     access: proxy
     jsonData:
       url: $SIGNOZ_URL
-      timeout: 30        # seconds; 1–300
-      minStep: 15        # seconds; 1–3600
+      timeout: 30 # seconds; 1–300
+      minStep: 15 # seconds; 1–3600
       defaultLimit: 1000 # records; 1–10000
-      maxResponseMB: 32  # MiB; 1–128
+      maxResponseMB: 32 # MiB; 1–128
     secureJsonData:
       apiKey: $SIGNOZ_API_KEY
 ```
@@ -65,27 +65,32 @@ Use the `$VARIABLE` form shown above for Grafana provisioning, particularly when
 
 ## Queries
 
-| Type | Use |
-| --- | --- |
-| PromQL | Metrics, for example `sum(rate(signoz_calls_total[$__rate_interval]))` |
-| Query builder | Choose a signal, filters, aggregations, grouping, ordering, and row limits |
-| ClickHouse SQL | Run SQL through SigNoz; supports Grafana time macros |
-| Raw SigNoz JSON | Paste a v5 request; Grafana supplies the time range |
-| Trace ID | Fetch a trace waterfall using its 32-character hexadecimal ID |
+| Type            | Use                                                                        |
+| --------------- | -------------------------------------------------------------------------- |
+| PromQL          | Metrics, for example `sum(rate(signoz_calls_total[$__rate_interval]))`     |
+| Query builder   | Choose a signal, filters, aggregations, grouping, ordering, and row limits |
+| ClickHouse SQL  | Run SQL through SigNoz; supports Grafana time macros                       |
+| Raw SigNoz JSON | Paste a v5 request; Grafana supplies the time range                        |
+| Trace ID        | Fetch a trace waterfall using its 32-character hexadecimal ID              |
 
 See [query examples and macros](docs/queries.md) for metric aggregation, logs, traces, SQL, formulas, variables, annotations, and alerts. The included dashboard can be imported from the datasource's **Dashboards** tab.
 
 ## Build and install
 
-For a local build, install Node.js 22.12+ (22.22+ recommended), npm, and Go 1.26.5+:
+For a local build, install Node.js 22.12+ (22.22+ recommended), Corepack, and Go 1.26.5+. The repository pins pnpm 10.34.5 in `package.json`:
 
 ```bash
+corepack enable               # selects the pinned pnpm version
 make build                    # frontend and Linux amd64 backend
 make backend GOARCH=arm64      # also build Linux arm64
 make package                  # release/daniel100097-signoz-datasource-0.1.0.zip
 ```
 
-`go` can download the version declared in `go.mod` automatically. The Docker build needs only Docker and Compose and runs unit tests as part of the build. `npm run dev` watches frontend sources; rebuild and restart the container to load changed plugin files. `go run github.com/magefile/mage -v build:linux` is also available through the Grafana SDK's Mage targets.
+`go` can download the version declared in `go.mod` automatically. The Docker build needs only Docker and Compose and runs checks and unit tests as part of the build. `pnpm dev` watches frontend sources and metadata; rebuild and restart the container to load changed plugin files. `go run github.com/magefile/mage -v build:linux` is also available through the Grafana SDK's Mage targets.
+
+Vite 7 builds `dist/module.js` as an AMD module with Grafana and React supplied by Grafana's plugin loader. The build copies the plugin manifest, logo, dashboard, and documentation, substitutes release metadata, and preserves existing Go executables in `dist`. Development uses Vite's build watcher because Grafana hosts the plugin.
+
+`pnpm lint` runs type-aware Oxlint with correctness, suspicious, pedantic, and performance rules as errors and rejects warnings. `pnpm format` applies Oxfmt; `pnpm format:check` verifies formatting. `pnpm check` runs all frontend checks. Docker and CI enforce these checks with the frozen pnpm lockfile.
 
 Extract the release ZIP into Grafana's plugins directory, preserving its `daniel100097-signoz-datasource/` directory and executable permissions. This is an **unsigned** plugin. For private installation, set:
 
@@ -99,7 +104,7 @@ Or set `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=daniel100097-signoz-datasource
 ## Tests
 
 ```bash
-make check                                              # race tests, vet, frontend tests/types/format
+make check                                              # race tests, vet, strict lint, types, tests, Oxfmt
 docker compose up --build -d --wait
 docker compose --profile test run --rm integration      # real Grafana ↔ plugin ↔ API fixture
 docker compose --profile test run --rm browser          # Chromium UI tests in Docker

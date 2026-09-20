@@ -75,6 +75,16 @@ describe('metadata variables', () => {
   it('handles empty metadata without inventing values', () => {
     expect(metadataValues({ data: { values: null } })).toEqual([]);
   });
+  it('ignores malformed response shapes and non-scalar values', () => {
+    expect(metadataValues(null)).toEqual([]);
+    expect(metadataValues({ data: ['invalid'] })).toEqual([]);
+    expect(metadataValues({ data: { values: { stringValues: 'invalid' } } })).toEqual([]);
+    expect(metadataValues({ data: { values: [null, {}, ['nested'], 'service', 0, false] } })).toEqual([
+      { text: '0', value: '0' },
+      { text: 'false', value: 'false' },
+      { text: 'service', value: 'service' },
+    ]);
+  });
 });
 
 describe('query readiness', () => {

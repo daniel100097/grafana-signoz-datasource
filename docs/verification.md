@@ -4,20 +4,20 @@ The SigNoz datasource is implemented, committed, built, and tested. The reposito
 
 ## Verified behavior
 
-| Check | Result |
-| --- | --- |
-| Go tests with race detector | Passed: 14 test functions, including table-driven validation, conversion, auth, cancellation, and redirect tests |
-| Go vet | Passed |
-| TypeScript type checking and production bundle | Passed |
-| Frontend unit tests | 9 passed |
-| Formatting | Passed |
-| Docker integration — Grafana 12.3.11 | Passed |
-| Docker integration — Grafana 13.2.2 | Passed |
-| Chromium browser tests — Grafana 12.3.11 | 5 passed |
-| Chromium browser tests — Grafana 13.2.2 | 5 passed |
-| Live SigNoz v0.141.1 | Passed through containerized Grafana |
-| Linux amd64 and arm64 builds | Passed |
-| Grafana SDK Mage target discovery | Passed |
+| Check                                          | Result                                                                                                           |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Go tests with race detector                    | Passed: 14 test functions, including table-driven validation, conversion, auth, cancellation, and redirect tests |
+| Go vet                                         | Passed                                                                                                           |
+| TypeScript type checking and production bundle | Passed                                                                                                           |
+| Frontend unit tests                            | 9 passed                                                                                                         |
+| Formatting                                     | Passed                                                                                                           |
+| Docker integration — Grafana 12.3.11           | Passed                                                                                                           |
+| Docker integration — Grafana 13.2.2            | Passed                                                                                                           |
+| Chromium browser tests — Grafana 12.3.11       | 5 passed                                                                                                         |
+| Chromium browser tests — Grafana 13.2.2        | 5 passed                                                                                                         |
+| Live SigNoz v0.141.1                           | Passed through containerized Grafana                                                                             |
+| Linux amd64 and arm64 builds                   | Passed                                                                                                           |
+| Grafana SDK Mage target discovery              | Passed                                                                                                           |
 
 Browser tests cover encrypted configuration and Save & Test, the provisioned dashboard and attribute variable, trace waterfalls, metric discovery, and Explore queries with SQL/raw-JSON validation.
 

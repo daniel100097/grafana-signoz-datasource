@@ -1,4 +1,4 @@
-.PHONY: build backend test check up down integration live package
+.PHONY: build backend test check lint format up down integration live package
 
 PLUGIN_ID := daniel100097-signoz-datasource
 GOOS ?= linux
@@ -6,8 +6,8 @@ GOARCH ?= amd64
 BIN_EXT := $(if $(filter windows,$(GOOS)),.exe,)
 
 build:
-	npm ci
-	npm run build
+	pnpm install --frozen-lockfile
+	pnpm build
 	$(MAKE) backend
 
 backend:
@@ -16,12 +16,19 @@ backend:
 
 test:
 	go test -race ./pkg/...
-	npm test
+	pnpm test
 
 check: test
 	go vet ./pkg/...
-	npm run typecheck
-	npm run format:check
+	pnpm lint
+	pnpm typecheck
+	pnpm format:check
+
+lint:
+	pnpm lint
+
+format:
+	pnpm format
 
 up:
 	docker compose up --build -d --wait
@@ -33,7 +40,7 @@ integration:
 	docker compose --profile test run --build --rm integration
 
 live:
-	docker compose --profile live up -d --wait grafana-live
+	docker compose --profile live up --build -d --wait grafana-live
 	docker compose --profile test run --no-deps --rm -e GRAFANA_LIVE_URL=http://grafana-live:3000 integration python /tests/live.py
 
 package:

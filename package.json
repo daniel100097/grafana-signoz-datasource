@@ -3,22 +3,36 @@
   "version": "0.1.0",
   "private": true,
   "description": "Grafana datasource for the SigNoz HTTP API",
-  "license": "Apache-2.0",
-  "engines": {
-    "node": ">=22.12"
+  "homepage": "https://github.com/daniel100097/grafana-signoz-datasource#readme",
+  "bugs": {
+    "url": "https://github.com/daniel100097/grafana-signoz-datasource/issues"
   },
+  "license": "Apache-2.0",
+  "author": {
+    "name": "daniel100097",
+    "url": "https://github.com/daniel100097"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/daniel100097/grafana-signoz-datasource.git"
+  },
+  "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && webpack --mode production",
-    "dev": "webpack --mode development --watch",
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite build --watch --mode development",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "format": "prettier --write 'src/**/*.{ts,tsx,json}' '*.{json,cjs}' 'tests/**/*.ts'",
-    "format:check": "prettier --check 'src/**/*.{ts,tsx,json}' '*.{json,cjs}' 'tests/**/*.ts'"
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --deny-warnings --fix",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "@grafana/data": "12.3.11",
     "@grafana/runtime": "12.3.11",
+    "@grafana/schema": "12.3.11",
     "@grafana/ui": "12.3.11",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -29,26 +43,16 @@
     "@types/node": "22.19.11",
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
-    "copy-webpack-plugin": "14.0.0",
-    "prettier": "3.8.1",
-    "ts-loader": "9.5.4",
+    "oxfmt": "0.68.0",
+    "oxlint": "1.83.0",
+    "oxlint-tsgolint": "7.0.2002",
     "typescript": "5.9.3",
+    "vite": "7.3.6",
     "vitest": "4.1.11",
-    "webpack": "5.105.2",
-    "webpack-cli": "6.0.1",
     "yaml": "2.9.1"
   },
-  "type": "module",
-  "author": {
-    "name": "daniel100097",
-    "url": "https://github.com/daniel100097"
+  "engines": {
+    "node": ">=22.12"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/daniel100097/grafana-signoz-datasource.git"
-  },
-  "homepage": "https://github.com/daniel100097/grafana-signoz-datasource#readme",
-  "bugs": {
-    "url": "https://github.com/daniel100097/grafana-signoz-datasource/issues"
-  }
+  "packageManager": "pnpm@10.34.5"
 }

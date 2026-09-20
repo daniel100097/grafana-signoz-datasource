@@ -4,7 +4,15 @@ export type ReplaceVariables = (text: string, format?: string) => string;
 
 // These macros use the backend's effective step, including during alert evaluation.
 const backendMacro =
-  /(\$__(?:from_ns|to_ns|interval_ms|interval_s|rate_interval|range_ms|range_s|timeFilter|timeInterval|interval|range|from|to)\b)/g;
+  /(\$__(?:from_ns|to_ns|interval_ms|interval_s|rate_interval|range_ms|range_s|timeFilter|timeInterval|interval|range|from|to)\b)/gu;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isUnknownArray(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
 
 export function preserveBackendMacros(replace: ReplaceVariables): ReplaceVariables {
   return (text, format) =>
@@ -20,10 +28,10 @@ export function interpolateJSON(text: string, replace: ReplaceVariables): string
     if (typeof value === 'string') {
       return replace(value);
     }
-    if (Array.isArray(value)) {
-      return value.map(walk);
+    if (isUnknownArray(value)) {
+      return value.map((item) => walk(item));
     }
-    if (value && typeof value === 'object') {
+    if (isRecord(value)) {
       return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]));
     }
     return value;
@@ -42,7 +50,8 @@ export function interpolateQuery(query: SigNozQuery, replace: ReplaceVariables):
   return {
     ...query,
     expression: replace(query.expression ?? '', query.mode === 'sql' ? 'sqlstring' : 'regex'),
-    rawQuery: query.rawQuery ? interpolateJSON(query.rawQuery, replace) : undefined,
+    rawQuery:
+      query.rawQuery !== undefined && query.rawQuery !== '' ? interpolateJSON(query.rawQuery, replace) : undefined,
     traceId: replace(query.traceId ?? '', 'raw'),
     legend: replace(query.legend ?? '', 'text'),
     builder: builder
@@ -59,20 +68,19 @@ export function interpolateQuery(query: SigNozQuery, replace: ReplaceVariables):
 }
 
 export function metadataValues(response: unknown): Array<{ text: string; value: string }> {
-  const object = response as { data?: { values?: unknown } };
-  const values = object?.data?.values;
-  const flat = Array.isArray(values)
+  const values = isRecord(response) && isRecord(response.data) ? response.data.values : undefined;
+  const flat = isUnknownArray(values)
     ? values
-    : values && typeof values === 'object'
-      ? Object.values(values).flatMap((v) => (Array.isArray(v) ? v : []))
+    : isRecord(values)
+      ? Object.values(values).flatMap((v) => (isUnknownArray(v) ? v : []))
       : [];
   return [...new Set(flat.filter((v) => ['string', 'number', 'boolean'].includes(typeof v)).map(String))]
-    .sort()
+    .toSorted()
     .map((value) => ({ text: value, value }));
 }
 
 export function isQueryReady(query: SigNozQuery): boolean {
-  if (query.hide) {
+  if (query.hide === true) {
     return false;
   }
   switch (query.mode ?? 'promql') {
@@ -82,7 +90,10 @@ export function isQueryReady(query: SigNozQuery): boolean {
       return Boolean(query.traceId?.trim());
     case 'raw':
       return Boolean(query.rawQuery?.trim());
-    default:
+    case 'promql':
+    case 'sql':
       return Boolean(query.expression?.trim());
+    default:
+      return false;
   }
 }

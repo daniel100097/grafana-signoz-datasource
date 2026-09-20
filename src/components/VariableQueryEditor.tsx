@@ -18,14 +18,14 @@ export function VariableQueryEditor({ query, onChange }: Props) {
   return (
     <div>
       <Field label="Variable query type">
-        <Select
+        <Select<NonNullable<VariableQuery['type']>>
           aria-label="Variable query type"
           value={query.type ?? 'field_values'}
           options={[
             { label: 'Attribute values', value: 'field_values' },
             { label: 'SQL query', value: 'sql' },
           ]}
-          onChange={(v) => update({ type: v.value as VariableQuery['type'] })}
+          onChange={(v) => update({ type: v.value })}
         />
       </Field>
       {query.type === 'sql' ? (
@@ -47,9 +47,9 @@ export function VariableQueryEditor({ query, onChange }: Props) {
             <Select<Signal>
               aria-label="Variable signal"
               value={query.signal ?? 'logs'}
-              options={['logs', 'traces', 'metrics'].map((value) => ({
+              options={(['logs', 'traces', 'metrics'] as const).map((value) => ({
                 label: value,
-                value: value as Signal,
+                value,
               }))}
               onChange={(v) => update({ signal: v.value })}
             />

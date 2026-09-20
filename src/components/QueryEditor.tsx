@@ -40,7 +40,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
     formats.push({ label: 'Trace', value: 'trace' });
   }
   let jsonError = '';
-  if (mode === 'raw' && query.rawQuery) {
+  if (mode === 'raw' && query.rawQuery !== undefined && query.rawQuery !== '') {
     try {
       JSON.parse(query.rawQuery);
     } catch {
@@ -65,7 +65,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
     </Field>
   );
   return (
-    <div onKeyDown={runOnKey} style={{ padding: '8px 0' }}>
+    <div style={{ padding: '8px 0' }}>
       <Stack direction="row" wrap="wrap" gap={2}>
         <Field label="Query type">
           <Select
@@ -87,9 +87,9 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
             <Select<Signal>
               aria-label="Signal"
               width={20}
-              options={['metrics', 'logs', 'traces'].map((value) => ({
+              options={(['metrics', 'logs', 'traces'] as const).map((value) => ({
                 label: value,
-                value: value as Signal,
+                value,
               }))}
               value={signal}
               onChange={(v) =>
@@ -120,6 +120,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
         >
           <Input
             aria-label="Trace ID"
+            onKeyDown={runOnKey}
             value={query.traceId ?? ''}
             placeholder="0123456789abcdef0123456789abcdef"
             onChange={(e) => update({ traceId: e.currentTarget.value.trim() })}
@@ -137,6 +138,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
         >
           <TextArea
             aria-label={mode === 'sql' ? 'SQL query' : 'PromQL expression'}
+            onKeyDown={runOnKey}
             rows={5}
             style={{ fontFamily: 'monospace' }}
             value={query.expression ?? ''}
@@ -154,6 +156,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
         >
           <TextArea
             aria-label="SigNoz v5 request"
+            onKeyDown={runOnKey}
             rows={12}
             style={{ fontFamily: 'monospace' }}
             value={query.rawQuery ?? ''}
@@ -206,6 +209,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
               >
                 <Input
                   aria-label="Aggregation"
+                  onKeyDown={runOnKey}
                   placeholder={format === 'table' ? 'List records (no aggregation)' : 'count()'}
                   value={builder.aggregation ?? ''}
                   onChange={(e) => updateBuilder({ aggregation: e.currentTarget.value })}
@@ -219,6 +223,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
           >
             <TextArea
               aria-label="Filter"
+              onKeyDown={runOnKey}
               rows={2}
               value={builder.filter ?? ''}
               onChange={(e) => updateBuilder({ filter: e.currentTarget.value })}
@@ -227,6 +232,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
           <Field label="Group by" description="Comma-separated attribute names, for example service.name, host.name.">
             <Input
               aria-label="Group by"
+              onKeyDown={runOnKey}
               value={builder.groupBy?.join(',') ?? ''}
               onChange={(e) => updateBuilder({ groupBy: list(e.currentTarget.value) })}
             />
@@ -235,6 +241,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
             <Field label="Row limit">
               <Input
                 aria-label="Row limit"
+                onKeyDown={runOnKey}
                 type="number"
                 width={18}
                 min={1}
@@ -254,6 +261,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
             <Field label="Select fields" description="Comma-separated names. Empty selects all available fields.">
               <Input
                 aria-label="Select fields"
+                onKeyDown={runOnKey}
                 value={builder.selectFields?.join(',') ?? ''}
                 onChange={(e) => updateBuilder({ selectFields: list(e.currentTarget.value) })}
               />
@@ -261,6 +269,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
             <Field label="Offset">
               <Input
                 aria-label="Offset"
+                onKeyDown={runOnKey}
                 type="number"
                 min={0}
                 value={builder.offset ?? 0}
@@ -273,6 +282,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
             >
               <Input
                 aria-label="Cursor"
+                onKeyDown={runOnKey}
                 value={builder.cursor ?? ''}
                 onChange={(e) => updateBuilder({ cursor: e.currentTarget.value })}
               />
@@ -285,6 +295,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
           <Field label="Legend" description="Use {{service.name}} or {{query}}.">
             <Input
               aria-label="Legend"
+              onKeyDown={runOnKey}
               width={35}
               placeholder="Automatic"
               value={query.legend ?? ''}
@@ -294,6 +305,7 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource, range }: 
           <Field label="Minimum step (seconds)" description="0 uses the datasource default and Grafana interval.">
             <Input
               aria-label="Minimum query step"
+              onKeyDown={runOnKey}
               width={20}
               type="number"
               min={0}

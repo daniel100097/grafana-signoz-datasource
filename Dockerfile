@@ -2,14 +2,16 @@
 ARG GRAFANA_VERSION=12.3.11
 FROM node:22.22.0-bookworm AS frontend
 WORKDIR /plugin
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
-COPY tsconfig.json webpack.config.cjs vitest.config.ts ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack enable
+RUN --mount=type=cache,id=signoz-pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir /pnpm/store
+COPY tsconfig.json vite.config.ts vitest.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json ./
 COPY src ./src
+COPY tests/e2e ./tests/e2e
 COPY README.md LICENSE ./
 COPY docs/queries.md docs/architecture.md ./docs/
 COPY provisioning/dashboards ./provisioning/dashboards
-RUN npm test && npm run build
+RUN pnpm check && pnpm build
 
 FROM golang:1.26.5-bookworm AS backend
 WORKDIR /plugin

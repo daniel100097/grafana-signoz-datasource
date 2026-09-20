@@ -5,9 +5,7 @@
   "schemaVersion": 39,
   "version": 1,
   "editable": true,
-  "tags": [
-    "signoz"
-  ],
+  "tags": ["signoz"],
   "timezone": "browser",
   "time": {
     "from": "now-15m",
@@ -47,12 +45,8 @@
         "multi": true,
         "includeAll": true,
         "current": {
-          "text": [
-            "checkout"
-          ],
-          "value": [
-            "checkout"
-          ]
+          "text": ["checkout"],
+          "value": ["checkout"]
         },
         "options": []
       }
@@ -85,9 +79,7 @@
           "format": "time_series",
           "builder": {
             "aggregation": "count()",
-            "groupBy": [
-              "service.name"
-            ],
+            "groupBy": ["service.name"],
             "limit": 10,
             "filter": "service.name IN [${service:sqlstring}]"
           },
@@ -196,14 +188,7 @@
           "format": "table",
           "builder": {
             "limit": 50,
-            "selectFields": [
-              "timestamp",
-              "trace_id",
-              "span_id",
-              "name",
-              "duration_nano",
-              "service.name"
-            ],
+            "selectFields": ["timestamp", "trace_id", "span_id", "name", "duration_nano", "service.name"],
             "order": "desc",
             "filter": "service.name IN [${service:sqlstring}]"
           }

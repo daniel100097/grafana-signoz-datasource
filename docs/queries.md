@@ -58,17 +58,17 @@ For `DateTime`/`DateTime64` columns, use `$__timeFilter(timestamp)` instead of n
 
 Macros expand in the backend, including inside raw JSON string values, so alert evaluation does not depend on browser code.
 
-| Macro | Expansion |
-| --- | --- |
-| `$__from`, `$__to` | Epoch milliseconds |
-| `$__from_ns`, `$__to_ns` | Epoch nanoseconds |
-| `$__interval` | Effective step as a duration, e.g. `30s` |
-| `$__interval_s`, `$__interval_ms` | Effective step as a number |
-| `$__rate_interval` | At least four effective steps, minimum 60 seconds |
-| `$__range` | Time-range duration, e.g. `300000ms` |
-| `$__range_s`, `$__range_ms` | Time-range duration as a number |
-| `$__timeFilter(column)` | Inclusive `DateTime64` range comparisons |
-| `$__timeInterval(column)` | `toStartOfInterval(column, INTERVAL n SECOND)` |
+| Macro                             | Expansion                                         |
+| --------------------------------- | ------------------------------------------------- |
+| `$__from`, `$__to`                | Epoch milliseconds                                |
+| `$__from_ns`, `$__to_ns`          | Epoch nanoseconds                                 |
+| `$__interval`                     | Effective step as a duration, e.g. `30s`          |
+| `$__interval_s`, `$__interval_ms` | Effective step as a number                        |
+| `$__rate_interval`                | At least four effective steps, minimum 60 seconds |
+| `$__range`                        | Time-range duration, e.g. `300000ms`              |
+| `$__range_s`, `$__range_ms`       | Time-range duration as a number                   |
+| `$__timeFilter(column)`           | Inclusive `DateTime64` range comparisons          |
+| `$__timeInterval(column)`         | `toStartOfInterval(column, INTERVAL n SECOND)`    |
 
 The effective step is the maximum of the datasource minimum, the query's minimum, Grafana's interval, and the interval needed to respect `maxDataPoints`, rounded up to whole seconds. Column macros accept a simple or dotted identifier, not arbitrary SQL expressions. In raw requests, an explicit `step`/`stepInterval` is preserved; omit it to use the effective step. The rate interval is a heuristic; adjust it for your metric collection interval when needed.
 
@@ -84,7 +84,8 @@ Paste the request body from SigNoz's query inspector. The plugin replaces `start
       {
         "type": "builder_query",
         "spec": {
-          "name": "A", "signal": "logs",
+          "name": "A",
+          "signal": "logs",
           "aggregations": [{ "expression": "count()" }],
           "filter": { "expression": "severity_text = 'ERROR'" },
           "disabled": true
@@ -93,7 +94,8 @@ Paste the request body from SigNoz's query inspector. The plugin replaces `start
       {
         "type": "builder_query",
         "spec": {
-          "name": "B", "signal": "logs",
+          "name": "B",
+          "signal": "logs",
           "aggregations": [{ "expression": "count()" }],
           "disabled": true
         }

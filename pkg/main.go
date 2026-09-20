@@ -3,8 +3,8 @@ package main
 import (
 	"os"
 
-	"github.com/grafana/grafana-plugin-sdk-go/backend/datasource"
 	"github.com/daniel100097/grafana-signoz-datasource/pkg/plugin"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/datasource"
 )
 
 func main() {

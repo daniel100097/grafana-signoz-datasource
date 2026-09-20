@@ -8,6 +8,7 @@ import {
   MetricFindValue,
   ScopedVars,
   dateTime,
+  isDataFrame,
 } from '@grafana/data';
 import { DataSourceWithBackend, getTemplateSrv } from '@grafana/runtime';
 import { lastValueFrom } from 'rxjs';
@@ -47,7 +48,10 @@ export class DataSource extends DataSourceWithBackend<SigNozQuery, SigNozOptions
       return `Trace ${query.traceId ?? ''}`;
     }
     if (query.mode === 'builder') {
-      return `${query.signal}: ${query.builder?.metric || query.builder?.aggregation || 'search'} ${query.builder?.filter ?? ''}`.trim();
+      const operation =
+        [query.builder?.metric, query.builder?.aggregation].find((value) => value !== undefined && value !== '') ??
+        'search';
+      return `${query.signal}: ${operation} ${query.builder?.filter ?? ''}`.trim();
     }
     return query.mode === 'raw' ? (query.rawQuery ?? '') : (query.expression ?? '');
   }
@@ -73,7 +77,7 @@ export class DataSource extends DataSourceWithBackend<SigNozQuery, SigNozOptions
     const start = options?.range?.from ?? dateTime(end.valueOf() - 3600000);
     const replace = (text: string, format = 'raw') => getTemplateSrv().replace(text, options?.scopedVars, format);
     if (model.type !== 'sql') {
-      const response = await this.getResource('fields/values', {
+      const response = await this.getResource<unknown>('fields/values', {
         signal: model.signal ?? 'logs',
         name: replace(model.field ?? 'service.name'),
         fieldContext: model.fieldContext ?? 'resource',
@@ -85,12 +89,15 @@ export class DataSource extends DataSourceWithBackend<SigNozQuery, SigNozOptions
       });
       return metadataValues(response);
     }
-    if (!model.sql?.trim()) {
+    if (model.sql === undefined || model.sql.trim() === '') {
       return [];
     }
     const result = await lastValueFrom(
       this.query({
         requestId: 'signoz-variable',
+        startTime: Date.now(),
+        app: CoreApp.Dashboard,
+        timezone: 'utc',
         interval: '60s',
         intervalMs: 60000,
         maxDataPoints: 1000,
@@ -104,20 +111,23 @@ export class DataSource extends DataSourceWithBackend<SigNozQuery, SigNozOptions
             expression: model.sql,
           },
         ],
-      } as DataQueryRequest<SigNozQuery>)
+      } satisfies DataQueryRequest<SigNozQuery>)
     );
-    if (result.errors?.length) {
+    if (result.errors !== undefined && result.errors.length > 0) {
       throw new Error(result.errors.map((e) => e.message).join('; '));
     }
     const items = new Map<string, MetricFindValue>();
-    for (const frame of result.data as DataFrame[]) {
+    for (const frame of result.data.filter((value: unknown): value is DataFrame => isDataFrame(value))) {
       const textField =
         frame.fields.find((f) => f.name === '__text') ??
         frame.fields.find((f) => f.type === FieldType.string) ??
         frame.fields[0];
+      if (textField === undefined) {
+        continue;
+      }
       const valueField = frame.fields.find((f) => f.name === '__value') ?? textField;
-      for (let i = 0; textField && i < frame.length; i++) {
-        if (textField.values[i] != null) {
+      for (let i = 0; i < frame.length; i++) {
+        if (textField.values[i] !== null && textField.values[i] !== undefined) {
           const text = String(textField.values[i]);
           const value = String(valueField.values[i] ?? text);
           items.set(value, { text, value });
