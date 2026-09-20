@@ -1,11 +1,11 @@
 name: grafana-signoz
 
 x-grafana: &grafana
-  image: grafana-signoz-datasource:dev
+  image: grafana-signoz-datasource:${GRAFANA_VERSION:-12.3.11}
   build:
     context: .
     args:
-      GRAFANA_VERSION: ${GRAFANA_VERSION:-12.3.3}
+      GRAFANA_VERSION: ${GRAFANA_VERSION:-12.3.11}
   restart: unless-stopped
   healthcheck:
     test: [CMD-SHELL, 'wget -q -O /dev/null http://localhost:3000/api/health']

@@ -27,6 +27,34 @@
         },
         "refresh": 1,
         "hide": 0
+      },
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "daniel100097-signoz-datasource",
+          "uid": "${signoz}"
+        },
+        "query": {
+          "type": "field_values",
+          "signal": "logs",
+          "field": "service.name",
+          "fieldContext": "resource"
+        },
+        "definition": "logs: service.name",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": [
+            "checkout"
+          ],
+          "value": [
+            "checkout"
+          ]
+        },
+        "options": []
       }
     ]
   },
@@ -60,7 +88,8 @@
             "groupBy": [
               "service.name"
             ],
-            "limit": 10
+            "limit": 10,
+            "filter": "service.name IN [${service:sqlstring}]"
           },
           "legend": "{{service.name}}"
         }
@@ -130,7 +159,8 @@
           "format": "logs",
           "builder": {
             "limit": 100,
-            "order": "desc"
+            "order": "desc",
+            "filter": "service.name IN [${service:sqlstring}]"
           }
         }
       ],
@@ -174,7 +204,8 @@
               "duration_nano",
               "service.name"
             ],
-            "order": "desc"
+            "order": "desc",
+            "filter": "service.name IN [${service:sqlstring}]"
           }
         }
       ],

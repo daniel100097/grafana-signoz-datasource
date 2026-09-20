@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG GRAFANA_VERSION=12.3.3
+ARG GRAFANA_VERSION=12.3.11
 FROM node:22.22.0-bookworm AS frontend
 WORKDIR /plugin
 COPY package.json package-lock.json ./
@@ -7,6 +7,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY tsconfig.json webpack.config.cjs vitest.config.ts ./
 COPY src ./src
 COPY README.md LICENSE ./
+COPY docs/queries.md docs/architecture.md ./docs/
 COPY provisioning/dashboards ./provisioning/dashboards
 RUN npm test && npm run build
 

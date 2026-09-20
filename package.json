@@ -5,7 +5,7 @@
   "description": "Grafana datasource for the SigNoz HTTP API",
   "license": "Apache-2.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "scripts": {
     "build": "tsc --noEmit && webpack --mode production",
@@ -17,9 +17,9 @@
     "format:check": "prettier --check 'src/**/*.{ts,tsx,json}' '*.{json,cjs}' 'tests/**/*.ts'"
   },
   "dependencies": {
-    "@grafana/data": "12.3.3",
-    "@grafana/runtime": "12.3.3",
-    "@grafana/ui": "12.3.3",
+    "@grafana/data": "12.3.11",
+    "@grafana/runtime": "12.3.11",
+    "@grafana/ui": "12.3.11",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "rxjs": "7.8.2"
@@ -29,12 +29,14 @@
     "@types/node": "22.19.11",
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
-    "copy-webpack-plugin": "13.0.1",
+    "copy-webpack-plugin": "14.0.0",
     "prettier": "3.8.1",
     "ts-loader": "9.5.4",
     "typescript": "5.9.3",
-    "vitest": "3.2.4",
+    "vitest": "4.1.11",
     "webpack": "5.105.2",
-    "webpack-cli": "6.0.1"
-  }
+    "webpack-cli": "6.0.1",
+    "yaml": "2.9.1"
+  },
+  "type": "module"
 }

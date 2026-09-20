@@ -14,6 +14,8 @@ def run():
         {"mode": "builder", "signal": "logs", "format": "logs", "builder": {"limit": 1}},
         {"mode": "builder", "signal": "traces", "format": "table", "builder": {"limit": 1}},
         {"mode": "builder", "signal": "logs", "format": "time_series", "builder": {"aggregation": "count()", "limit": 1}},
+        {"mode": "builder", "signal": "metrics", "format": "time_series", "builder": {"metric": "signoz_calls_total", "timeAggregation": "rate", "spaceAggregation": "sum", "limit": 1}},
+        {"mode": "sql", "format": "time_series", "expression": "SELECT fromUnixTimestamp64Milli($__from) AS ts, 1 AS value"},
     ], seconds=60)
     for ref, result in results.items():
         assert not result.get("error"), f"live query {ref} failed (inspect local Grafana for details)"

@@ -33,7 +33,7 @@ integration:
 
 live:
 	docker compose --profile live up -d --wait grafana-live
-	python3 tests/integration/live.py
+	docker compose --profile test run --no-deps --rm -e GRAFANA_LIVE_URL=http://grafana-live:3000 integration python /tests/live.py
 
 package:
 	python3 scripts/package.py

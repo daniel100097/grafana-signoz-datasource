@@ -1,8 +1,8 @@
-import type { DataQuery, DataSourceJsonData } from "@grafana/data";
+import type { DataQuery, DataSourceJsonData } from '@grafana/data';
 
-export type QueryMode = "promql" | "builder" | "sql" | "raw" | "trace";
-export type Signal = "metrics" | "logs" | "traces";
-export type ResultFormat = "time_series" | "table" | "logs" | "trace";
+export type QueryMode = 'promql' | 'builder' | 'sql' | 'raw' | 'trace';
+export type Signal = 'metrics' | 'logs' | 'traces';
+export type ResultFormat = 'time_series' | 'table' | 'logs' | 'trace';
 
 export interface BuilderQuery {
   metric?: string;
@@ -13,7 +13,7 @@ export interface BuilderQuery {
   filter?: string;
   groupBy?: string[];
   selectFields?: string[];
-  order?: "asc" | "desc";
+  order?: 'asc' | 'desc';
   limit?: number;
   offset?: number;
   cursor?: string;
@@ -47,7 +47,7 @@ export interface SigNozSecureOptions {
 }
 
 export interface VariableQuery {
-  type?: "field_values" | "sql";
+  type?: 'field_values' | 'sql';
   signal?: Signal;
   field?: string;
   fieldContext?: string;
@@ -57,19 +57,19 @@ export interface VariableQuery {
 }
 
 export const DEFAULT_QUERY: Partial<SigNozQuery> = {
-  mode: "promql",
-  signal: "metrics",
-  format: "time_series",
-  expression: "",
+  mode: 'promql',
+  signal: 'metrics',
+  format: 'time_series',
+  expression: '',
 };
 
 export const RAW_EXAMPLE = JSON.stringify(
   {
-    requestType: "time_series",
+    requestType: 'time_series',
     compositeQuery: {
-      queries: [{ type: "promql", spec: { name: "A", query: "vector(1)" } }],
+      queries: [{ type: 'promql', spec: { name: 'A', query: 'vector(1)' } }],
     },
   },
   null,
-  2,
+  2
 );

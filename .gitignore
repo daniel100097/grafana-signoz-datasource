@@ -7,4 +7,6 @@ test-results/
 .env.*
 !.env.example
 *.log
+release/
+__pycache__/
 .DS_Store

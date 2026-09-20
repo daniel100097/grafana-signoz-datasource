@@ -1,20 +1,9 @@
-import React from "react";
-import type { DataSourcePluginOptionsEditorProps } from "@grafana/data";
-import {
-  Alert,
-  Field,
-  FieldSet,
-  Input,
-  SecretInput,
-  Switch,
-  TextArea,
-} from "@grafana/ui";
-import type { SigNozOptions, SigNozSecureOptions } from "../types";
+import React from 'react';
+import type { DataSourcePluginOptionsEditorProps } from '@grafana/data';
+import { Alert, Field, FieldSet, Input, SecretInput, Switch, TextArea } from '@grafana/ui';
+import type { SigNozOptions, SigNozSecureOptions } from '../types';
 
-type Props = DataSourcePluginOptionsEditorProps<
-  SigNozOptions,
-  SigNozSecureOptions
->;
+type Props = DataSourcePluginOptionsEditorProps<SigNozOptions, SigNozSecureOptions>;
 
 export function ConfigEditor({ options, onOptionsChange }: Props) {
   const update = (values: Partial<SigNozOptions>) =>
@@ -31,14 +20,13 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
     onOptionsChange({
       ...options,
       secureJsonFields: { ...options.secureJsonFields, [key]: false },
-      secureJsonData: { ...options.secureJsonData, [key]: "" },
+      secureJsonData: { ...options.secureJsonData, [key]: '' },
     });
   return (
     <div style={{ maxWidth: 800 }}>
       <Alert title="Connect to the SigNoz API" severity="info">
-        Use your SigNoz application URL and a service account API key with
-        permission to read telemetry. Queries run from the Grafana server.
-        Requires the SigNoz v5 query API.
+        Use your SigNoz application URL and a service account API key with permission to read telemetry. Queries run
+        from the Grafana server. Requires the SigNoz v5 query API.
       </Alert>
       <FieldSet label="Connection">
         <Field
@@ -49,7 +37,7 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
             id="signoz-url"
             aria-label="SigNoz URL"
             placeholder="https://your-instance.signoz.cloud"
-            value={options.jsonData.url ?? ""}
+            value={options.jsonData.url ?? ''}
             onChange={(e) => update({ url: e.currentTarget.value })}
           />
         </Field>
@@ -59,20 +47,20 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
         >
           <SecretInput
             aria-label="API key"
-            value={options.secureJsonData?.apiKey ?? ""}
+            value={options.secureJsonData?.apiKey ?? ''}
             isConfigured={Boolean(options.secureJsonFields?.apiKey)}
             onChange={(e) => secret({ apiKey: e.currentTarget.value })}
-            onReset={() => resetSecret("apiKey")}
+            onReset={() => resetSecret('apiKey')}
           />
         </Field>
       </FieldSet>
       <FieldSet label="Query defaults">
         {(
           [
-            ["timeout", "Request timeout (seconds)", 30, 1, 300],
-            ["minStep", "Minimum step (seconds)", 15, 1, 3600],
-            ["defaultLimit", "Default row limit", 1000, 1, 10000],
-            ["maxResponseMB", "Maximum response (MiB)", 32, 1, 128],
+            ['timeout', 'Request timeout (seconds)', 30, 1, 300],
+            ['minStep', 'Minimum step (seconds)', 15, 1, 3600],
+            ['defaultLimit', 'Default row limit', 1000, 1, 10000],
+            ['maxResponseMB', 'Maximum response (MiB)', 32, 1, 128],
           ] as const
         ).map(([key, label, fallback, min, max]) => (
           <Field key={key} label={label}>
@@ -85,10 +73,7 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
               value={options.jsonData[key] ?? fallback}
               onChange={(e) =>
                 update({
-                  [key]:
-                    e.currentTarget.value === ""
-                      ? undefined
-                      : Number(e.currentTarget.value),
+                  [key]: e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value),
                 })
               }
             />
@@ -100,9 +85,7 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
           <Switch
             aria-label="Use a custom CA certificate"
             value={options.jsonData.tlsAuthWithCACert ?? false}
-            onChange={(e) =>
-              update({ tlsAuthWithCACert: e.currentTarget.checked })
-            }
+            onChange={(e) => update({ tlsAuthWithCACert: e.currentTarget.checked })}
           />
         </Field>
         {options.jsonData.tlsAuthWithCACert && (
@@ -110,14 +93,14 @@ export function ConfigEditor({ options, onOptionsChange }: Props) {
             label="CA certificate"
             description={
               options.secureJsonFields?.tlsCACert
-                ? "A CA certificate is saved. Enter a replacement to update it."
-                : "PEM-encoded CA certificate."
+                ? 'A CA certificate is saved. Enter a replacement to update it.'
+                : 'PEM-encoded CA certificate.'
             }
           >
             <TextArea
               aria-label="CA certificate"
               rows={5}
-              value={options.secureJsonData?.tlsCACert ?? ""}
+              value={options.secureJsonData?.tlsCACert ?? ''}
               onChange={(e) => secret({ tlsCACert: e.currentTarget.value })}
             />
           </Field>

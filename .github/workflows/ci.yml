@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+      - run: make check
+      - run: npm run build
+      - run: make backend
+      - run: make package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-plugin
+          path: release/
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        grafana: ['12.3.11', '13.2.2']
+    env:
+      GRAFANA_VERSION: ${{ matrix.grafana }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait
+      - run: docker compose --profile test run --rm integration
+      - run: docker compose --profile test run --rm browser
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failures-${{ matrix.grafana }}
+          path: test-results/
+      - if: always()
+        run: docker compose --profile test down -v

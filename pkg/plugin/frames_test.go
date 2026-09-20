@@ -37,6 +37,9 @@ func TestTimeSeriesFrames(t *testing.T) {
 }
 
 func TestScalarAndRawTables(t *testing.T) {
+	if field := typedField("count", "int64", []any{json.Number("3"), nil}); field.Type() != data.FieldTypeNullableFloat64 {
+		t.Fatal("numeric schema hint must preserve numeric values")
+	}
 	buf := `{"data":{"type":"scalar","data":{"results":[{"queryName":"A","columns":[{"name":"service"},{"name":"value"},{"name":"enabled"}],"data":[["checkout",2,true],[null,null,false]]}]}}}`
 	frames, err := convertResponse([]byte(buf), Query{Format: "table"}, "A", "")
 	if err != nil {

@@ -244,6 +244,12 @@ func rowsFrame(r result) (*data.Frame, error) {
 
 func typedField(name, hint string, values []any) *data.Field {
 	kind := hint
+	switch kind {
+	case "float64", "int64":
+		kind = "number"
+	case "boolean":
+		kind = "bool"
+	}
 	for _, v := range values {
 		if v == nil {
 			continue
