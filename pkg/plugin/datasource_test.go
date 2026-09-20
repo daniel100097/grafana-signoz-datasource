@@ -19,7 +19,7 @@ func testDatasource(t *testing.T, handler http.HandlerFunc) *Datasource {
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
 	settings, _ := json.Marshal(Settings{URL: server.URL, Timeout: 5, MinStep: 15, DefaultLimit: 1000, MaxResponseMB: 1})
-	instance, err := NewDatasource(context.Background(), backend.DataSourceInstanceSettings{UID: "signoz", JSONData: settings, DecryptedSecureJSONData: map[string]string{"apiKey": "test-secret"}})
+	instance, err := NewDatasource(context.Background(), backend.DataSourceInstanceSettings{UID: "signoz", Type: "daniel100097-signoz-datasource", JSONData: settings, DecryptedSecureJSONData: map[string]string{"apiKey": "test-secret"}})
 	if err != nil {
 		t.Fatal(err)
 	}

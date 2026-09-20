@@ -76,6 +76,9 @@ func convertResponse(buf []byte, q Query, refID, uid string) (data.Frames, error
 	if response.Type == "" {
 		return nil, fmt.Errorf("SigNoz returned an unexpected query response (missing result type)")
 	}
+	if response.Type != "time_series" && response.Type != "scalar" && response.Type != "raw" && response.Type != "trace" {
+		return nil, fmt.Errorf("unsupported SigNoz result type %q", response.Type)
+	}
 	frames := data.Frames{}
 	for _, r := range response.Data.Results {
 		switch response.Type {

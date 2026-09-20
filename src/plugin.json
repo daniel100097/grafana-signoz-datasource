@@ -15,11 +15,22 @@
     "author": { "name": "daniel100097" },
     "keywords": ["signoz", "metrics", "logs", "traces", "opentelemetry"],
     "logos": { "small": "img/logo.svg", "large": "img/logo.svg" },
-    "links": [{ "name": "SigNoz API documentation", "url": "https://signoz.io/docs/metrics-management/query-range-api/" }],
+    "links": [
+      {
+        "name": "SigNoz API documentation",
+        "url": "https://signoz.io/docs/metrics-management/query-range-api/"
+      }
+    ],
     "screenshots": [],
     "version": "%VERSION%",
     "updated": "%TODAY%"
   },
-  "includes": [{ "type": "dashboard", "name": "SigNoz overview", "path": "dashboards/overview.json" }],
+  "includes": [
+    {
+      "type": "dashboard",
+      "name": "SigNoz overview",
+      "path": "dashboards/overview.json"
+    }
+  ],
   "dependencies": { "grafanaDependency": ">=12.3.0", "plugins": [] }
 }

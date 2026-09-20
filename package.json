@@ -4,7 +4,9 @@
   "private": true,
   "description": "Grafana datasource for the SigNoz HTTP API",
   "license": "Apache-2.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc --noEmit && webpack --mode production",
     "dev": "webpack --mode development --watch",
