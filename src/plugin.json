@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "datasource",
+  "name": "SigNoz",
+  "id": "daniel100097-signoz-datasource",
+  "backend": true,
+  "executable": "gpx_signoz",
+  "metrics": true,
+  "logs": true,
+  "tracing": true,
+  "alerting": true,
+  "annotations": true,
+  "info": {
+    "description": "Query SigNoz metrics, logs, and traces directly through its authenticated HTTP API.",
+    "author": { "name": "daniel100097" },
+    "keywords": ["signoz", "metrics", "logs", "traces", "opentelemetry"],
+    "logos": { "small": "img/logo.svg", "large": "img/logo.svg" },
+    "links": [{ "name": "SigNoz API documentation", "url": "https://signoz.io/docs/metrics-management/query-range-api/" }],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "includes": [{ "type": "dashboard", "name": "SigNoz overview", "path": "dashboards/overview.json" }],
+  "dependencies": { "grafanaDependency": ">=12.3.0", "plugins": [] }
+}
