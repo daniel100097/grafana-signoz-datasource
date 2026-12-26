@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/daniel100097/grafana-signoz-datasource/master/src/img/logo.svg" width="64" height="64" alt="SigNoz datasource logo">
+
 # SigNoz datasource for Grafana
 
 Query **metrics, logs, and traces directly through the SigNoz API** from Grafana dashboards, Explore, and Grafana Alerting. A Go backend keeps API keys out of browser requests. No direct ClickHouse access is needed.
